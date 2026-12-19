@@ -4,7 +4,7 @@ import {
     ArrowsRightLeftIcon,
     CalendarIcon,
     CheckCircleIcon,
-    CheckIcon,
+    CheckIcon, ExclamationCircleIcon,
     ExclamationTriangleIcon,
     GlobeAltIcon,
     PowerIcon,
@@ -233,11 +233,13 @@ export default function StatusTiles() {
                         <>
                             <div className="flex items-center gap-1">
                                 { upcomingStatus === 'ok' && <CheckIcon className="w-4"/> }
+                                { upcomingStatus === 'warn' && <ExclamationCircleIcon className="w-4"/> }
                                 { upcomingStatus === 'error' && <XCircleIcon className="w-4"/> }
                                 Upcoming
                             </div>
                             <div className="flex items-center gap-1">
                                 { recentStatus === 'ok' && <CheckIcon className="w-4"/> }
+                                { recentStatus === 'warn' && <ExclamationCircleIcon className="w-4"/> }
                                 { recentStatus === 'error' && <XCircleIcon className="w-4"/> }
                                 Recent
                             </div>
@@ -247,7 +249,10 @@ export default function StatusTiles() {
                     { !!suggestions && (
                         <div className="flex items-center gap-1">
                             { suggestionStatus === 'ok' && <CheckIcon className="w-4 shrink-0"/> }
-                            { suggestionStatus === 'info' && <div className="w-3.5 shrink-0 rounded mx-0.25 text-xs/3.5 tracking-[-0.1em] text-center text-background bg-sky-500">{(() => {
+                            { suggestionStatus === 'info' && <div className={clsx('w-3.5 shrink-0 rounded mx-0.25 text-xs/3.5 tracking-[-0.1em] text-center text-background', {
+                                'bg-sky-500': computeEventStatus() === 'ok' || computeEventStatus() === 'info',
+                                'bg-foreground text-background': computeEventStatus() === 'warn' || computeEventStatus() === 'error',
+                            })}>{(() => {
                                 const count = suggestions.filter(s => !s.processed).length;
                                 return <>{ count >= 9 ? '9+' : count }</>;
                             })()}</div> }
