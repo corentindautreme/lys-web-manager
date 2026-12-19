@@ -268,14 +268,14 @@ export default function StatusTiles() {
                 </div>
 
                 <div className="flex size-full md:items-stretch justify-center">
-                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial pe-1 md:px-5 py-1 items-center md:justify-center text-2xl md:text-3xl">
+                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial pe-1 md:!px-5 py-1 items-center md:justify-center text-2xl md:text-3xl">
                         <div className={clsx('rounded-lg', {
                             'bg-amber-300 dark:bg-amber-700': false
                         })}>{!events ? <ComparisonTextSkeleton/> : events.length}</div>
                         <ServerIcon className="w-5 md:w-6"/>
                     </div>
 
-                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial h-fit md:h-auto ps-1 md:px-5 py-1 items-center md:justify-center border-l-1 border-foreground/25 text-2xl md:text-3xl">
+                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial h-fit md:h-auto ps-1 md:!px-5 py-1 items-center md:justify-center border-l-1 border-foreground/25 text-2xl md:text-3xl">
                         -
                         <GlobeAltIcon className="w-5 md:w-6"/>
                     </div>
