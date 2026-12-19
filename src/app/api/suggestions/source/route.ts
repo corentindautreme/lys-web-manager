@@ -13,7 +13,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
     let html: string | undefined;
 
     try {
-        return await fetch(articleUrl).then(async (response: Response) => {
+        return await fetch(articleUrl, { headers: { 'User-Agent': request.headers.get('User-Agent') ?? ''} }).then(async (response: Response) => {
             html = await response.text();
             const dom = new JSDOM(html);
             if (dom == null) {
