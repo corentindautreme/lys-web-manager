@@ -18,6 +18,7 @@ import { useBreakpoint } from '@/app/utils/display-utils';
 import { useStatuses } from '@/app/(main)/logs/utils';
 import { clsx } from 'clsx';
 import Link from 'next/link';
+import { EXPECTED_PUBLISHERS, MUTED_PUBLISHERS } from '@/app/services/logs-service';
 
 export function StatusCards() {
     const {statuses: loadedStatuses, error, isValidating, mutate} = useStatuses();
@@ -231,33 +232,47 @@ export function StatusCards() {
                     />
                     <StatusCard
                         cardName="Daily"
-                        processStatuses={{
-                            'daily|bluesky': {...statuses['daily|bluesky'], name: 'Bluesky', process: 'publisher'},
-                            'daily|threads': {...statuses['daily|threads'], name: 'Threads', process: 'publisher'},
-                            'daily|twitter': {...statuses['daily|twitter'], name: 'Twitter', process: 'publisher'}
-                        }}
+                        processStatuses = {
+                            // 'daily|bluesky': {...statuses['daily|bluesky'], name: 'bluesky', process: 'publisher'},
+                            Object.fromEntries(EXPECTED_PUBLISHERS
+                                .filter(p => p.startsWith('daily') && !MUTED_PUBLISHERS.includes(p))
+                                .map(publisher => [publisher, {
+                                    ...statuses[publisher],
+                                    name: publisher.split('|')[1],
+                                    process: 'publisher'
+                                }])
+                            )
+                        }
                         reloadStatuses={reloadStatuses}
                         showReloadBtn={() => showReloadPublishers}
                         isReloading={() => reloadingPublishers}
                     />
                     <StatusCard
                         cardName="5min"
-                        processStatuses={{
-                            '5min|bluesky': {...statuses['5min|bluesky'], name: 'Bluesky', process: 'publisher'},
-                            '5min|threads': {...statuses['5min|threads'], name: 'Threads', process: 'publisher'},
-                            '5min|twitter': {...statuses['5min|twitter'], name: 'Twitter', process: 'publisher'}
-                        }}
+                        processStatuses={
+                            Object.fromEntries(EXPECTED_PUBLISHERS
+                                .filter(p => p.startsWith('5min') && !MUTED_PUBLISHERS.includes(p))
+                                .map(publisher => [publisher, {
+                                    ...statuses[publisher],
+                                    name: publisher.split('|')[1],
+                                    process: 'publisher'
+                                }])
+                            )}
                         reloadStatuses={reloadStatuses}
                         showReloadBtn={() => showReloadPublishers}
                         isReloading={() => reloadingPublishers}
                     />
                     <StatusCard
                         cardName="Weekly"
-                        processStatuses={{
-                            'weekly|bluesky': {...statuses['weekly|bluesky'], name: 'Bluesky', process: 'publisher'},
-                            'weekly|threads': {...statuses['weekly|threads'], name: 'Threads', process: 'publisher'},
-                            'weekly|twitter': {...statuses['weekly|twitter'], name: 'Twitter', process: 'publisher'}
-                        }}
+                        processStatuses={
+                            Object.fromEntries(EXPECTED_PUBLISHERS
+                                .filter(p => p.startsWith('weekly') && !MUTED_PUBLISHERS.includes(p))
+                                .map(publisher => [publisher, {
+                                    ...statuses[publisher],
+                                    name: publisher.split('|')[1],
+                                    process: 'publisher'
+                                }])
+                            )}
                         reloadStatuses={reloadStatuses}
                         showReloadBtn={() => showReloadPublishers}
                         isReloading={() => reloadingPublishers}
@@ -298,6 +313,7 @@ export function StatusCard({cardName, processStatuses, reloadStatuses, showReloa
     showReloadBtn: (process: string) => boolean,
     isReloading: (process: string) => boolean
 }) {
+    console.log(processStatuses);
     const {isMd} = useBreakpoint('md');
     const [unfolded, setUnfolded] = useState(isMd);
     const unfold = () => setUnfolded(!unfolded);

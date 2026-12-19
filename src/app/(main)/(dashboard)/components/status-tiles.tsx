@@ -18,6 +18,7 @@ import { useSuggestions } from '@/app/(main)/suggestions/utils';
 import { useEffect, useState } from 'react';
 import { getLast7DaysEvents, getNext7DaysEvents, useMetrics } from '@/app/(main)/(dashboard)/utils';
 import { ProcessStatus } from '@/app/types/status';
+import { MUTED_PUBLISHERS } from '@/app/services/logs-service';
 
 type StatusType = 'ok' | 'info' | 'warn' | 'error' | null;
 type Target = 'twitter' | 'bluesky' | 'threads';
@@ -82,8 +83,7 @@ export default function StatusTiles() {
         }
         else if (!!statuses) {
             const lambdaErrors = Object.entries(statuses)
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                .filter(([_, status]) => !status.success || status.isLate)
+                .filter(([process, status]) => !MUTED_PUBLISHERS.includes(process) && (!status.success || status.isLate))
                 .map(([key, value]) => ({process: key, status: value}))
                 .reduce((out, ps) => {
                     const processTarget = ps.process.split('|');
