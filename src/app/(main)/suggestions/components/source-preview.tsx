@@ -26,7 +26,7 @@ export function SourcePreview({sourceLink, source, date}: {
                     <div
                         className="flex flex-col xl:flex-row xl:items-stretch rounded-xl border-1 border-foreground/50">
                         <div
-                            className="rounded-t-xl xl:rounded-tr-none xl:rounded-s-xl shrink-0 w-full xl:w-[30%] h-[150px] xl:h-auto"
+                            className="rounded-t-xl xl:rounded-tr-none xl:rounded-l-xl shrink-0 w-full xl:w-[30%] h-[150px] xl:h-auto"
                             style={{
                                 backgroundImage: `url(${sourceDetails.data.image})`,
                                 backgroundSize: 'cover',

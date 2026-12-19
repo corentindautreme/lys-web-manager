@@ -10,9 +10,11 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
         return NextResponse.json({error: {error: 'BadRequest', message: 'No articleUrl was provided'}}, {status: 400});
     }
 
+    let html: string | undefined;
+
     try {
         return await fetch(articleUrl).then(async (response: Response) => {
-            const html = await response.text();
+            html = await response.text();
             const dom = new JSDOM(html);
             if (dom == null) {
                 console.error(`Unable to parse DOM for URL ${articleUrl} - new JSDOM returned null`);
@@ -32,6 +34,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
         });
     } catch (error) {
         console.error(error);
+        console.log(`Fetched HTML: ${html?.substring(0, 3000)}`);
         return NextResponse.json({error: {error: 'InternalServerError', message: 'Something strange happened, check server logs'}}, {status: 500});
     }
 }
