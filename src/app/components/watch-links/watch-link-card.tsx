@@ -222,35 +222,35 @@ export default function WatchLinkCard({id, watchLinkParam, changeCallback, edita
                         <div className="flex flex-wrap gap-2">
                             <WatchLinkFeature
                                 displayName={'Live'}
-                                icon={<SignalIcon className="w-5 md:me-1"/>}
+                                icon={<SignalIcon className="w-5"/>}
                                 value={watchLink.live}
                                 disabled={!editable}
                                 callback={onFeatureToggle.bind(null, 'live')}
                             />
                             <WatchLinkFeature
                                 displayName={'Replay'}
-                                icon={<BackwardIcon className="w-5 md:me-1"/>}
+                                icon={<BackwardIcon className="w-5"/>}
                                 value={watchLink.replayable}
                                 disabled={!editable}
                                 callback={onFeatureToggle.bind(null, 'replayable')}
                             />
                             <WatchLinkFeature
                                 displayName={'Geoblocked'}
-                                icon={<NoSymbolIcon className="w-5 md:me-1"/>}
+                                icon={<NoSymbolIcon className="w-5"/>}
                                 value={watchLink.geoblocked}
                                 disabled={!editable}
                                 callback={onFeatureToggle.bind(null, 'geoblocked')}
                             />
                             <WatchLinkFeature
                                 displayName={'Castable'}
-                                icon={<RssIcon className="w-5 md:me-1"/>}
+                                icon={<RssIcon className="w-5"/>}
                                 value={watchLink.castable}
                                 disabled={!editable}
                                 callback={onFeatureToggle.bind(null, 'castable')}
                             />
                             <WatchLinkFeature
                                 displayName={'Account required'}
-                                icon={<UserCircleIcon className="w-5 md:me-1"/>}
+                                icon={<UserCircleIcon className="w-5"/>}
                                 value={watchLink.accountRequired}
                                 disabled={!editable}
                                 callback={onFeatureToggle.bind(null, 'accountRequired')}
@@ -299,7 +299,7 @@ function WatchLinkFeature({displayName, icon, value, disabled, callback}: {
         <button
             onClick={callback}
             disabled={disabled}
-            className={clsx('flex text-sm rounded-2xl px-3 py-2 md:py-0.5',
+            className={clsx('flex md:gap-1 text-sm rounded-2xl px-3 py-2 md:py-0.5',
                 {
                     'border-1 bg-foreground/10 border-foreground/10': value == 1 && disabled,
                     'cursor-not-allowed': disabled,

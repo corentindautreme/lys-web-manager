@@ -4,7 +4,7 @@ import {
     ArrowsRightLeftIcon,
     CalendarIcon,
     CheckCircleIcon,
-    CheckIcon,
+    CheckIcon, ExclamationCircleIcon,
     ExclamationTriangleIcon,
     GlobeAltIcon,
     PowerIcon,
@@ -18,6 +18,7 @@ import { useSuggestions } from '@/app/(main)/suggestions/utils';
 import { useEffect, useState } from 'react';
 import { getLast7DaysEvents, getNext7DaysEvents, useMetrics } from '@/app/(main)/(dashboard)/utils';
 import { ProcessStatus } from '@/app/types/status';
+import { MUTED_PUBLISHERS } from '@/app/services/logs-service';
 
 type StatusType = 'ok' | 'info' | 'warn' | 'error' | null;
 type Target = 'twitter' | 'bluesky' | 'threads';
@@ -82,8 +83,7 @@ export default function StatusTiles() {
         }
         else if (!!statuses) {
             const lambdaErrors = Object.entries(statuses)
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                .filter(([_, status]) => !status.success || status.isLate)
+                .filter(([process, status]) => !MUTED_PUBLISHERS.includes(process) && (!status.success || status.isLate))
                 .map(([key, value]) => ({process: key, status: value}))
                 .reduce((out, ps) => {
                     const processTarget = ps.process.split('|');
@@ -233,11 +233,13 @@ export default function StatusTiles() {
                         <>
                             <div className="flex items-center gap-1">
                                 { upcomingStatus === 'ok' && <CheckIcon className="w-4"/> }
+                                { upcomingStatus === 'warn' && <ExclamationCircleIcon className="w-4"/> }
                                 { upcomingStatus === 'error' && <XCircleIcon className="w-4"/> }
                                 Upcoming
                             </div>
                             <div className="flex items-center gap-1">
                                 { recentStatus === 'ok' && <CheckIcon className="w-4"/> }
+                                { recentStatus === 'warn' && <ExclamationCircleIcon className="w-4"/> }
                                 { recentStatus === 'error' && <XCircleIcon className="w-4"/> }
                                 Recent
                             </div>
@@ -247,7 +249,10 @@ export default function StatusTiles() {
                     { !!suggestions && (
                         <div className="flex items-center gap-1">
                             { suggestionStatus === 'ok' && <CheckIcon className="w-4 shrink-0"/> }
-                            { suggestionStatus === 'info' && <div className="w-3.5 shrink-0 rounded mx-0.25 text-xs/3.5 tracking-[-0.1em] text-center text-background bg-sky-500">{(() => {
+                            { suggestionStatus === 'info' && <div className={clsx('w-3.5 shrink-0 rounded mx-0.25 text-xs/3.5 tracking-[-0.1em] text-center text-background', {
+                                'bg-sky-500': computeEventStatus() === 'ok' || computeEventStatus() === 'info',
+                                'bg-foreground text-background': computeEventStatus() === 'warn' || computeEventStatus() === 'error',
+                            })}>{(() => {
                                 const count = suggestions.filter(s => !s.processed).length;
                                 return <>{ count >= 9 ? '9+' : count }</>;
                             })()}</div> }
@@ -263,14 +268,14 @@ export default function StatusTiles() {
                 </div>
 
                 <div className="flex size-full md:items-stretch justify-center">
-                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial pe-1 md:px-5 py-1 items-center md:justify-center text-2xl md:text-3xl">
+                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial pe-1 md:!px-5 py-1 items-center md:justify-center text-2xl md:text-3xl">
                         <div className={clsx('rounded-lg', {
                             'bg-amber-300 dark:bg-amber-700': false
                         })}>{!events ? <ComparisonTextSkeleton/> : events.length}</div>
                         <ServerIcon className="w-5 md:w-6"/>
                     </div>
 
-                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial h-fit md:h-auto ps-1 md:px-5 py-1 items-center md:justify-center border-l-1 border-foreground/25 text-2xl md:text-3xl">
+                    <div className="flex flex-col gap-0.5 md:gap-2 flex-1 md:flex-initial h-fit md:h-auto ps-1 md:!px-5 py-1 items-center md:justify-center border-l-1 border-foreground/25 text-2xl md:text-3xl">
                         -
                         <GlobeAltIcon className="w-5 md:w-6"/>
                     </div>

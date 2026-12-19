@@ -13,7 +13,23 @@ import { isWithinSeason } from '@/app/utils/lys-utils';
 const LYS_PUBLISHER_LAMBDA_NAME = 'Lys';
 const LYS_TRIGGER_LAMBDA_NAME = 'LysTrigger';
 
-export const EXPECTED_PUBLISHERS = ['daily|bluesky', 'daily|threads', 'daily|twitter', '5min|bluesky', '5min|threads', '5min|twitter', 'weekly|bluesky', 'weekly|threads', 'weekly|twitter'];
+export const MUTED_PUBLISHERS = [
+    'daily|twitter',
+    '5min|twitter',
+    'weekly|twitter'
+];
+
+export const EXPECTED_PUBLISHERS: string[] = [
+    'daily|bluesky',
+    'daily|threads',
+    'daily|twitter',
+    '5min|bluesky',
+    '5min|threads',
+    '5min|twitter',
+    'weekly|bluesky',
+    'weekly|threads',
+    'weekly|twitter'
+];
 export const EXPECTED_TRIGGERS = ['daily|trigger', '5min|trigger', 'weekly|trigger'];
 
 const EXPECTED_DOWNTIME_IN_HOURS_BY_PROCESS: { [process: string]: number } = {

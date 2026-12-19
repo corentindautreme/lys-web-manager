@@ -15,7 +15,8 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
                     email: profile.email,
                     image: profile.avatar_url
                 }
-            }
+            },
+            issuer: "https://github.com/login/oauth",
         })
     ]
 });
