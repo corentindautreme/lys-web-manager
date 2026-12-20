@@ -48,7 +48,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
         });
     } catch (error) {
         console.error(error);
-        console.log(forwardedHeaders);
+        console.log(headers);
         console.log(`Fetched HTML: ${html?.substring(0, 3000)}`);
         return NextResponse.json({error: {error: 'InternalServerError', message: 'Something strange happened, check server logs'}}, {status: 500});
     }
