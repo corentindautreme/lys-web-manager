@@ -12,8 +12,13 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
 
     let html: string | undefined;
 
+    const forwardedHeaders = new Headers(request.headers);
+    forwardedHeaders.delete('host');
+    forwardedHeaders.delete('connection');
+    forwardedHeaders.delete('content-length');
+
     try {
-        return await fetch(articleUrl, { headers: { 'User-Agent': request.headers.get('User-Agent') ?? ''} }).then(async (response: Response) => {
+        return await fetch(articleUrl, { headers: forwardedHeaders }).then(async (response: Response) => {
             html = await response.text();
             const dom = new JSDOM(html);
             if (dom == null) {
@@ -34,6 +39,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
         });
     } catch (error) {
         console.error(error);
+        console.log(forwardedHeaders);
         console.log(`Fetched HTML: ${html?.substring(0, 3000)}`);
         return NextResponse.json({error: {error: 'InternalServerError', message: 'Something strange happened, check server logs'}}, {status: 500});
     }
