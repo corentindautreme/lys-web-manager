@@ -16,9 +16,18 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
     forwardedHeaders.delete('host');
     forwardedHeaders.delete('connection');
     forwardedHeaders.delete('content-length');
+    forwardedHeaders.delete('cookie');
+    forwardedHeaders.delete('set-cookie');
+    forwardedHeaders.set('accept', 'text/html; charset=utf-8');
+
+    const headers = new Headers({
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.5',
+        'User-Agent': request.headers.get('user-agent'),
+    } as Record<string, string>);
 
     try {
-        return await fetch(articleUrl, { headers: forwardedHeaders }).then(async (response: Response) => {
+        return await fetch(articleUrl, { headers: headers }).then(async (response: Response) => {
             html = await response.text();
             const dom = new JSDOM(html);
             if (dom == null) {
