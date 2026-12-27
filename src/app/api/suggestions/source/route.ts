@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SourceDetailsResponse } from '@/app/types/suggestion';
-import { JSDOM } from 'jsdom';
+
+const WP_OEMBED_ENDPOINT= `https://eurovoix.com/wp-json/oembed/1.0/embed?url=`;
 
 export async function GET(request: NextRequest): Promise<NextResponse<SourceDetailsResponse>> {
     const searchParams = request.nextUrl.searchParams;
@@ -10,33 +11,20 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
         return NextResponse.json({error: {error: 'BadRequest', message: 'No articleUrl was provided'}}, {status: 400});
     }
 
-    let html: string | undefined;
-
-    const forwardedHeaders = new Headers(request.headers);
-    forwardedHeaders.delete('host');
-    forwardedHeaders.delete('connection');
-    forwardedHeaders.delete('content-length');
-    forwardedHeaders.delete('cookie');
-    forwardedHeaders.delete('set-cookie');
-    forwardedHeaders.set('accept', 'text/html; charset=utf-8');
-
-    const headers = new Headers({
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5',
-        'User-Agent': request.headers.get('user-agent'),
-    } as Record<string, string>);
+    const oEmbedUrl = `${WP_OEMBED_ENDPOINT}${articleUrl}`;
+    let response: string | undefined;
 
     try {
-        return await fetch(articleUrl, { headers: headers }).then(async (response: Response) => {
-            html = await response.text();
-            const dom = new JSDOM(html);
-            if (dom == null) {
-                console.error(`Unable to parse DOM for URL ${articleUrl} - new JSDOM returned null`);
-                return NextResponse.json({error: {error: 'InternalServerError', message: 'Unable to parse DOM'}}, {status: 500});
+        return await fetch(oEmbedUrl, { headers: { accept: 'application/json' } }).then(async (res: Response) => {
+            const json: Record<'title' | 'description' | 'thumbnail_url', string> = await res.json();
+            response = JSON.stringify(json);
+            if (!json) {
+                console.error(`Unable to parse oEmbed JSON response for article ${articleUrl} - json() returned undefined`);
+                return NextResponse.json({error: {error: 'InternalServerError', message: 'Unable to parse oEmbed JSON res'}}, {status: 500});
             } else {
-                const title = (dom.window.document.querySelector('meta[property="og:title"]') as HTMLMetaElement).content;
-                const description = (dom.window.document.querySelector('meta[property="og:description"]') as HTMLMetaElement).content;
-                const imageLink = (dom.window.document.querySelector('meta[property="og:image"]') as HTMLMetaElement).content;
+                const title = json['title'];
+                const description = json['description'];
+                const imageLink = json['thumbnail_url'];
                 return NextResponse.json({
                     data: {
                         title: title,
@@ -48,8 +36,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<SourceDeta
         });
     } catch (error) {
         console.error(error);
-        console.log(headers);
-        console.log(`Fetched HTML: ${html?.substring(0, 3000)}`);
+        console.log(`Fetched response: ${response?.substring(0, 3000)}`);
         return NextResponse.json({error: {error: 'InternalServerError', message: 'Something strange happened, check server logs'}}, {status: 500});
     }
 }
