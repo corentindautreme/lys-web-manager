@@ -11,9 +11,26 @@ export function SourcePreview({sourceLink, source, date}: {
 
     useEffect(() => {
         const fetchSourceDetails = async () => {
-            const res = await fetch(`/api/suggestions/source?articleUrl=${sourceLink}`);
-            const sourceDetails: SourceDetailsResponse = await res.json();
-            setSourceDetails(sourceDetails);
+            try {
+                const res = await fetch(`https://eurovoix.com/wp-json/oembed/1.0/embed?url=${sourceLink}`);
+                const sourceDetails: Record<'title' | 'description' | 'thumbnail_url', string> = await res.json();
+                console.log(sourceDetails);
+                setSourceDetails({
+                    data: {
+                        title: sourceDetails['title'],
+                        description: sourceDetails['description'],
+                        image: sourceDetails['thumbnail_url']
+                    }
+                });
+            } catch (error) {
+                console.error(error);
+                setSourceDetails({
+                    error: {
+                        error: 'InternalServerError',
+                        message: 'Something strange happened, check server logs'
+                    }
+                });
+            }
         };
         fetchSourceDetails();
     }, []);
